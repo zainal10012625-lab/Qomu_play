@@ -33,6 +33,7 @@
   color-scheme:dark;
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{
   background:
     radial-gradient(circle at 10% 5%, var(--decor-a) 0 90px, transparent 91px),
@@ -158,6 +159,10 @@ details p{margin:8px 0 0}
 .lockbox{padding:16px;display:flex;flex-direction:column;gap:10px}
 .lockbox .pin{font-weight:600;font-size:20px;letter-spacing:.3em;text-align:center;min-height:48px}
 .lockerr{margin:0;min-height:1.3em;font-size:14px;color:var(--bad)}
+.guru-entry{margin-top:10px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.linkbtn{appearance:none;border:0;background:none;color:var(--muted);font:500 12px var(--font-body);text-decoration:underline;cursor:pointer;padding:8px}
+.guru-form{width:100%;max-width:280px;display:flex;flex-direction:column;gap:8px;text-align:center}
+.guru-form .pin{font-weight:600;font-size:20px;letter-spacing:.3em;text-align:center;min-height:48px}
 .src{margin:18px 0 0;font-size:12px;color:var(--muted)}
 .owner-foot{margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);text-align:center}
 .owner-foot b{display:block;margin-top:2px;font:700 14px var(--font-head);letter-spacing:.02em;color:var(--fg)}
@@ -309,6 +314,15 @@ details p{margin:8px 0 0}
 
   <p class="src">Materi awal: tiga tabel dari TAGIHAN_KELAS_7.pdf · Mode memori 35 detik pada dhamir بِـ.</p>
   <p class="owner-foot">Hak milik<b>ZAINAL ABIDIN, S.Pd.</b></p>
+  <div class="guru-entry" id="guru-wrap" hidden>
+    <button type="button" class="linkbtn" id="guru-open" aria-expanded="false" aria-controls="guru-form">Masuk guru</button>
+    <form class="guru-form" id="guru-form" autocomplete="off" hidden>
+      <label for="guru-pin" class="how">Sandi admin</label>
+      <input id="guru-pin" class="fld pin" type="password" inputmode="numeric" autocomplete="off" aria-describedby="guru-err">
+      <button type="submit" class="btn primary">Masuk</button>
+      <p class="lockerr" id="guru-err" role="alert"></p>
+    </form>
+  </div>
 </div>
 
 <script>
@@ -985,6 +999,30 @@ details p{margin:8px 0 0}
     }, function(){ err.textContent = 'Sandi belum bisa diperiksa. Coba lagi.'; });
   });
 
+  $('#guru-open').addEventListener('click', function(){
+    var f = $('#guru-form'), open = f.hidden;
+    f.hidden = !open;
+    $('#guru-open').setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) $('#guru-pin').focus();
+  });
+  $('#guru-form').addEventListener('submit', function(ev){
+    ev.preventDefault();
+    var inp = $('#guru-pin'), err = $('#guru-err');
+    sha(inp.value.trim()).then(function(hex){
+      if (hex === PIN_HASH){
+        try { sessionStorage.setItem(PIN_KEY, '1'); } catch(e){}
+        err.textContent = ''; inp.value = '';
+        applyRole('admin'); unlockEd();
+        $('#guru-wrap').hidden = true;
+        showTab('materi');
+        try { location.hash = 'materi'; } catch(e){}
+        window.scrollTo(0, 0);
+      } else {
+        err.textContent = 'Sandi salah. Coba lagi.'; inp.value = ''; inp.focus();
+      }
+    });
+  });
+
   /* ---------- peran: admin (pemilik), guru (Editor), siswa (lainnya) ---------- */
   function applyRole(role){
     var chip = $('#chip');
@@ -1055,8 +1093,9 @@ details p{margin:8px 0 0}
 
   g2Start(); g3Start();
   if (STANDALONE){
-    $('#tab-4').hidden = false;
-    if (edUnlocked()){ applyRole('admin'); unlockEd(); }
+    /* sebelum sandi dimasukkan, siswa tidak melihat tab Materi sama sekali */
+    $('#guru-wrap').hidden = false;
+    if (edUnlocked()){ applyRole('admin'); unlockEd(); $('#guru-wrap').hidden = true; }
   }
   showTab(location.hash.slice(1));
   initRole();
