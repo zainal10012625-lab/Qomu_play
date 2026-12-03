@@ -3,7 +3,6 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
-/* Layout: ruang kelas Arab. Header hijau tua dengan aksen emas, satu panel game terlihat per tab, tab Materi hanya untuk guru dan admin. */
 :root{
   --bg:#F4EBDD; --surface:#FFFDF8; --surface-2:#F7EFD9; --fg:#17261F; --muted:#5E6D64; --line:#D8C8A8;
   --bar:#123B32; --bar-2:#1D5145; --bar-fg:#FFFDF4; --bar-dim:#C9D8C8;
@@ -54,6 +53,9 @@ h1{margin:2px 0 4px;font:700 28px/1.15 var(--font-head);text-wrap:balance}
 .chip{display:inline-flex;align-items:center;border:1.5px solid var(--line);border-radius:999px;padding:1px 10px;font:600 12px var(--font-body);color:var(--fg);background:var(--surface)}
 .chip[data-role="admin"]{background:var(--accent-soft);border-color:var(--accent)}
 .chip[data-role="guru"]{background:var(--ok-soft);border-color:var(--ok)}
+.chip[data-st="pending"]{background:var(--accent-soft);border-color:var(--accent)}
+.chip[data-st="approved"]{background:var(--ok-soft);border-color:var(--ok)}
+.chip[data-st="rejected"],.chip[data-st="suspended"]{background:var(--bad-soft);border-color:var(--bad)}
 .sync{margin:6px 0 0;min-height:1.2em;font-size:12px;color:var(--muted)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
@@ -65,7 +67,7 @@ h1{margin:2px 0 4px;font:700 28px/1.15 var(--font-head);text-wrap:balance}
 .tabs button .t-ar{font-family:var(--font-ar);font-size:24px;line-height:1.5}
 .tabs button[aria-selected="true"]{color:var(--bar-fg);border-bottom-color:var(--accent);background:rgba(255,255,255,.07)}
 .tabs button:focus-visible{outline-offset:-3px}
-@media (max-width:440px){ .tabs button{font-size:12px} .tabs button .t-ar{font-size:20px} }
+@media (max-width:440px){ .tabs button{font-size:11px} .tabs button .t-ar{font-size:18px} }
 
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 8px 24px var(--shade)}
 .bar{background:linear-gradient(135deg,var(--bar),var(--bar-2));color:var(--bar-fg);padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;position:relative}
@@ -82,8 +84,11 @@ h1{margin:2px 0 4px;font:700 28px/1.15 var(--font-head);text-wrap:balance}
 .stat span{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
 
-.btn{appearance:none;border:1.5px solid var(--line);background:var(--surface);color:var(--fg);padding:9px 14px;border-radius:8px;font:600 14px var(--font-body);cursor:pointer;min-height:40px}
+.btn{appearance:none;border:1.5px solid var(--line);background:var(--surface);color:var(--fg);padding:9px 14px;border-radius:8px;font:600 14px var(--font-body);cursor:pointer;min-height:40px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.wa{background:#1F8F55;border-color:#1F8F55;color:#fff}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.btn.sm{min-height:36px;padding:6px 10px;font-size:13px}
 .btn:disabled{opacity:.5;cursor:default}
 .seg{display:inline-flex;border:1.5px solid var(--line);border-radius:8px;overflow:hidden;flex-wrap:wrap}
 .seg button{appearance:none;border:0;background:transparent;color:var(--fg);padding:8px 12px;font:600 13px var(--font-body);cursor:pointer;min-height:40px}
@@ -97,7 +102,6 @@ h1{margin:2px 0 4px;font:700 28px/1.15 var(--font-head);text-wrap:balance}
 .memory-preview strong{font-size:22px;color:var(--accent-strong);font-variant-numeric:tabular-nums}
 .memory-note{margin:0;font-size:13px;color:var(--muted)}
 
-/* game 1 */
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .card{perspective:700px;background:none;border:0;padding:0;aspect-ratio:4/5;cursor:pointer;font:inherit;color:inherit;min-width:0}
 .card .inner{position:relative;display:block;width:100%;height:100%;transition:transform .35s;transform-style:preserve-3d}
@@ -111,7 +115,6 @@ h1{margin:2px 0 4px;font:700 28px/1.15 var(--font-head);text-wrap:balance}
 .card.wrong .back{background:var(--bad-soft);border-color:var(--bad)}
 .card.matched .back{background:var(--ok-soft);border-color:var(--ok)}
 
-/* game 2 */
 .qbox{background:var(--accent-soft);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:6px}
 .qbox p{margin:0}
 .big-ar{font-family:var(--font-ar);font-size:48px;line-height:1.5;text-align:center}
@@ -127,7 +130,6 @@ details{font-size:14px;color:var(--muted)}
 details summary{cursor:pointer;font-weight:600;color:var(--fg)}
 details p{margin:8px 0 0}
 
-/* game 3 */
 .match{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .col{display:flex;flex-direction:column;gap:8px;min-width:0}
 .pick{appearance:none;border:1.5px solid var(--line);background:var(--surface);color:var(--fg);border-radius:10px;min-height:56px;padding:6px;font:600 15px var(--font-body);cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center}
@@ -138,9 +140,6 @@ details p{margin:8px 0 0}
 @keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 
 /* ruang guru */
-.note{border:1.5px solid var(--accent);background:var(--accent-soft);border-radius:10px;padding:12px 14px;font-size:14px}
-.note b{display:block;margin-bottom:4px}
-.note ol{margin:6px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
 .ed-body{display:flex;flex-direction:column;gap:10px}
 .erow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .erow .fld{flex:1 1 140px;min-width:0}
@@ -149,21 +148,34 @@ details p{margin:8px 0 0}
 .egrid .h{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .egrid .who-l{font-size:13px;font-weight:600}
 .fld{width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);font:500 15px var(--font-body);padding:6px 10px}
-.ecard .fld{background:var(--surface)}
+.ecard .fld,.authform .fld{background:var(--surface)}
 .fld.ar{font-family:var(--font-ar);font-size:22px;line-height:1.4;direction:rtl;text-align:right}
 .del{appearance:none;border:1.5px solid var(--line);background:var(--surface);color:var(--bad);border-radius:8px;min-height:44px;min-width:44px;font:600 18px var(--font-body);cursor:pointer}
 .savebar{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:12px}
 .savebar p{margin:0;font-size:13px;color:var(--muted);min-height:1.3em}
 .errs{margin:0;padding:10px 14px 10px 30px;border:1.5px solid var(--bad);background:var(--bad-soft);border-radius:10px;font-size:14px;display:flex;flex-direction:column;gap:2px}
 
-.lockbox{padding:16px;display:flex;flex-direction:column;gap:10px}
-.lockbox .pin{font-weight:600;font-size:20px;letter-spacing:.3em;text-align:center;min-height:48px}
-.lockerr{margin:0;min-height:1.3em;font-size:14px;color:var(--bad)}
-.guru-entry{margin-top:10px;display:flex;flex-direction:column;align-items:center;gap:8px}
-.linkbtn{appearance:none;border:0;background:none;color:var(--muted);font:500 12px var(--font-body);text-decoration:underline;cursor:pointer;padding:8px}
-.guru-form{width:100%;max-width:280px;display:flex;flex-direction:column;gap:8px;text-align:center}
-.guru-form .pin{font-weight:600;font-size:20px;letter-spacing:.3em;text-align:center;min-height:48px}
+/* autentikasi */
+.authform{display:flex;flex-direction:column;gap:10px}
+.lbl{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}
+.msg{margin:0;padding:10px 12px;border-radius:10px;font-size:14px;border:1.5px solid var(--line)}
+.msg.ok{background:var(--ok-soft);border-color:var(--ok)}
+.msg.bad{background:var(--bad-soft);border-color:var(--bad)}
+.msg.info{background:var(--accent-soft);border-color:var(--accent)}
+.hint{margin:0;font-size:12px;color:var(--muted)}
+.userbar{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.userbar b{color:var(--fg)}
+
+/* admin */
+.trow{border:1.5px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px;background:var(--bg)}
+.trow h3{margin:0;font:700 15px var(--font-head);overflow-wrap:anywhere}
+.trow .meta{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.trow .acts{display:flex;gap:6px;flex-wrap:wrap}
+.trow .top{display:flex;gap:8px;justify-content:space-between;align-items:flex-start}
+
 .src{margin:18px 0 0;font-size:12px;color:var(--muted)}
+.flinks{margin:6px 0 0;display:flex;justify-content:center;align-items:center;gap:2px;color:var(--muted);font-size:12px}
+.linkbtn{appearance:none;border:0;background:none;color:var(--muted);font:500 12px var(--font-body);text-decoration:underline;cursor:pointer;padding:10px}
 .owner-foot{margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);text-align:center}
 .owner-foot b{display:block;margin-top:2px;font:700 14px var(--font-head);letter-spacing:.02em;color:var(--fg)}
 @media (prefers-reduced-motion: reduce){
@@ -178,7 +190,7 @@ details p{margin:8px 0 0}
     <h1>QOMU_PLAY</h1>
     <p class="lede"><b>Q</b>owaid <b>M</b>ufrodat <b>P</b>lay · Tiga tabel materi, tiga game. Pilih satu di bawah.</p>
     <p class="owner">Hak milik: <b>ZAINAL ABIDIN, S.Pd.</b></p>
-    <p class="who" id="who" hidden><span class="chip" id="chip" data-role="siswa">Siswa</span><span id="role-hint"></span></p>
+    <p class="who" id="who" hidden><span class="chip" id="chip" data-role="guru">Guru</span><span id="role-hint"></span></p>
     <p class="sync" id="sync" role="status"></p>
   </header>
 
@@ -186,7 +198,6 @@ details p{margin:8px 0 0}
     <button type="button" role="tab" id="tab-1" aria-controls="p1" data-hash="dhamir-isim" aria-selected="true"><span class="t-ar" lang="ar" dir="rtl">بِـ</span><span>Dhamir Isim</span></button>
     <button type="button" role="tab" id="tab-2" aria-controls="p2" data-hash="dhamir-fiil" aria-selected="false"><span class="t-ar" lang="ar" dir="rtl">فِعْلٌ</span><span>Dhamir Fi'il</span></button>
     <button type="button" role="tab" id="tab-3" aria-controls="p3" data-hash="kosakata" aria-selected="false"><span class="t-ar" lang="ar" dir="rtl">مُفْرَدَات</span><span>Kosa Kata</span></button>
-    <button type="button" role="tab" id="tab-4" aria-controls="p4" data-hash="materi" aria-selected="false" hidden><span class="t-ar" lang="ar" dir="rtl">تَعْدِيل</span><span>Materi</span></button>
   </nav>
 
   <!-- GAME 1 -->
@@ -272,27 +283,54 @@ details p{margin:8px 0 0}
   </section>
 
   <!-- RUANG GURU -->
-  <section class="panel" id="p4" role="tabpanel" aria-labelledby="tab-4" hidden>
-    <div class="bar"><h2>Materi · Ruang Guru</h2><span class="ar" lang="ar" dir="rtl">الْمُعَلِّمُ</span></div>
-    <form class="lockbox" id="ed-lock" autocomplete="off">
-      <p class="how">Masukkan sandi admin untuk membuka ruang guru.</p>
-      <label for="ed-pin" class="how">Sandi admin</label>
-      <input id="ed-pin" class="fld pin" type="password" inputmode="numeric" autocomplete="off" aria-describedby="ed-pin-err">
-      <button type="submit" class="btn primary">Masuk</button>
-      <p class="lockerr" id="ed-pin-err" role="alert"></p>
-    </form>
-    <div class="body" id="ed-main" hidden>
-      <p class="how">Ubah isi ketiga game di sini. Siswa tidak melihat bagian ini dan tidak bisa mengubah materi. Perubahan berlaku untuk semua orang setelah kamu menekan Simpan.</p>
-      <div class="note" id="akses" hidden>
-        <b>Akses aplikasi (khusus admin)</b>
-        Hanya orang yang kamu undang yang bisa membuka aplikasi ini.
-        <ol>
-          <li>Buka tombol Bagikan pada halaman ini.</li>
-          <li>Undang guru lewat email dengan tingkat akses Editor. Guru bisa mengubah materi dan bermain.</li>
-          <li>Undang siswa lewat email dengan tingkat akses Viewer atau Contributor. Siswa hanya bisa bermain.</li>
-          <li>Matikan akses lewat tautan umum agar tautan yang bocor tidak bisa dipakai.</li>
-        </ol>
+  <section class="panel" id="p4" aria-label="Ruang Guru" hidden>
+    <div class="bar"><h2>Ruang Guru</h2><span class="ar" lang="ar" dir="rtl">الْمُعَلِّمُ</span></div>
+
+    <div class="body" id="cfg-warn" hidden>
+      <p class="msg bad">Sistem akun belum dihubungkan ke Supabase. Isi SUPABASE_URL dan SUPABASE_ANON_KEY di bagian atas skrip, lalu muat ulang halaman. Siswa tetap bisa bermain.</p>
+    </div>
+
+    <!-- belum masuk -->
+    <div class="body" id="auth-box" hidden>
+      <div class="seg" id="auth-seg" role="group" aria-label="Masuk atau daftar">
+        <button type="button" data-mode="login" aria-pressed="true">Masuk</button>
+        <button type="button" data-mode="daftar" aria-pressed="false">Daftar guru</button>
       </div>
+
+      <form class="authform" id="login-form" autocomplete="on" novalidate>
+        <label class="lbl">Email<input class="fld" id="login-email" type="email" autocomplete="email" required></label>
+        <label class="lbl">Password<input class="fld" id="login-pass" type="password" autocomplete="current-password" required></label>
+        <button type="submit" class="btn primary" id="login-btn">Masuk</button>
+        <button type="button" class="btn sm" id="forgot-btn">Lupa password</button>
+      </form>
+
+      <form class="authform" id="reg-form" autocomplete="on" novalidate hidden>
+        <p class="how">Guru mendaftar sendiri. Setelah verifikasi email, akun menunggu persetujuan admin sebelum bisa masuk ke Ruang Guru.</p>
+        <label class="lbl">Nama lengkap<input class="fld" id="reg-name" type="text" autocomplete="name" required></label>
+        <label class="lbl">Email aktif<input class="fld" id="reg-email" type="email" autocomplete="email" required></label>
+        <label class="lbl">Asal lembaga/sekolah<input class="fld" id="reg-inst" type="text" autocomplete="organization" required></label>
+        <label class="lbl">Password<input class="fld" id="reg-pass" type="password" autocomplete="new-password" minlength="8" required></label>
+        <p class="hint">Minimal 8 karakter.</p>
+        <label class="lbl">Konfirmasi password<input class="fld" id="reg-pass2" type="password" autocomplete="new-password" required></label>
+        <button type="submit" class="btn primary" id="reg-btn">Daftar</button>
+      </form>
+
+      <p class="msg" id="auth-msg" role="alert" hidden></p>
+      <a class="btn wa" id="wa-auth" target="_blank" rel="noopener">BELUM MENDAPATKAN PERSETUJUAN? HUBUNGI ADMIN</a>
+    </div>
+
+    <!-- sudah masuk tetapi belum disetujui -->
+    <div class="body" id="status-box" hidden>
+      <p class="msg info" id="status-msg"></p>
+      <a class="btn wa" id="wa-status" target="_blank" rel="noopener">BELUM MENDAPATKAN PERSETUJUAN? HUBUNGI ADMIN</a>
+      <button type="button" class="btn" id="status-refresh">Periksa status lagi</button>
+      <button type="button" class="btn" id="status-out">Keluar</button>
+    </div>
+
+    <!-- editor materi: hanya akun disetujui -->
+    <div class="body" id="ed-main" hidden>
+      <div class="userbar"><span id="ed-user"></span><button type="button" class="btn sm" id="ed-out">Keluar</button></div>
+      <p class="how">Ubah isi ketiga game di sini. Perubahan berlaku untuk semua siswa setelah kamu menekan Simpan.</p>
       <div class="seg" id="ed-seg" role="group" aria-label="Pilih materi yang diubah">
         <button type="button" data-ed="isim" aria-pressed="true">Dhamir Isim</button>
         <button type="button" data-ed="fiil" aria-pressed="false">Dhamir Fi'il</button>
@@ -306,31 +344,59 @@ details p{margin:8px 0 0}
           <button type="button" class="btn primary" id="ed-save">Simpan materi</button>
           <button type="button" class="btn" id="ed-cancel">Batalkan perubahan</button>
           <button type="button" class="btn" id="ed-reset">Kembalikan materi awal</button>
-          <button type="button" class="btn" id="ed-export" hidden>Unduh file untuk siswa</button>
         </div>
       </div>
     </div>
   </section>
 
+  <!-- ADMIN -->
+  <section class="panel" id="p5" aria-label="Ruang Admin" hidden>
+    <div class="bar"><h2>Dashboard Admin</h2><span class="ar" lang="ar" dir="rtl">الْمُدِيرُ</span></div>
+    <div class="body">
+      <p class="how">Kelola pendaftaran guru. Semua perubahan diperiksa ulang oleh database, jadi hanya admin yang berhasil menjalankannya.</p>
+      <div class="seg" id="adm-seg" role="group" aria-label="Filter status">
+        <button type="button" data-f="pending" aria-pressed="true">Pending</button>
+        <button type="button" data-f="approved" aria-pressed="false">Approved</button>
+        <button type="button" data-f="rejected" aria-pressed="false">Rejected</button>
+        <button type="button" data-f="suspended" aria-pressed="false">Suspended</button>
+        <button type="button" data-f="all" aria-pressed="false">Semua</button>
+      </div>
+      <p class="msg" id="adm-msg" role="status" hidden></p>
+      <div class="ed-body" id="adm-list"></div>
+      <button type="button" class="btn" id="adm-reload">Muat ulang daftar</button>
+
+      <details>
+        <summary>Ganti password admin</summary>
+        <form class="authform" id="pw-form" style="margin-top:10px" novalidate>
+          <label class="lbl">Password baru<input class="fld" id="pw-new" type="password" autocomplete="new-password" minlength="8"></label>
+          <label class="lbl">Konfirmasi password baru<input class="fld" id="pw-new2" type="password" autocomplete="new-password"></label>
+          <button type="submit" class="btn primary">Simpan password</button>
+        </form>
+      </details>
+    </div>
+  </section>
+
   <p class="src">Materi awal: tiga tabel dari TAGIHAN_KELAS_7.pdf · Mode memori 35 detik pada dhamir بِـ.</p>
   <p class="owner-foot">Hak milik<b>ZAINAL ABIDIN, S.Pd.</b></p>
-  <div class="guru-entry" id="guru-wrap" hidden>
-    <button type="button" class="linkbtn" id="guru-open" aria-expanded="false" aria-controls="guru-form">Masuk guru</button>
-    <form class="guru-form" id="guru-form" autocomplete="off" hidden>
-      <label for="guru-pin" class="how">Sandi admin</label>
-      <input id="guru-pin" class="fld pin" type="password" inputmode="numeric" autocomplete="off" aria-describedby="guru-err">
-      <button type="submit" class="btn primary">Masuk</button>
-      <p class="lockerr" id="guru-err" role="alert"></p>
-    </form>
-  </div>
+  <nav class="flinks" aria-label="Akses guru dan admin">
+    <button type="button" class="linkbtn" data-hash="ruang-guru">Ruang Guru</button>
+    <span aria-hidden="true">·</span>
+    <button type="button" class="linkbtn" data-hash="admin">Ruang Admin</button>
+  </nav>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (function(){
   'use strict';
-  /* salinan unduhan: tidak ada penyimpanan bersama dan tidak ada pembacaan peran, jadi guru masuk dengan sandi dan materi disimpan di perangkat */
-  var SRC_HTML = '<!doctype html>\n' + document.documentElement.outerHTML;
-  var STANDALONE = !(window.claude && window.claude.use);
+  /* ===== KONFIGURASI SUPABASE: isi dua nilai ini (Project Settings > API) =====
+     Kunci anon memang boleh terlihat di browser. Keamanan ada di aturan RLS pada supabase_setup.sql. */
+  var SUPABASE_URL = 'https://oedfizygewhhhdgegizh.supabase.co';
+  var SUPABASE_ANON_KEY = 'sb_publishable__uz5sIvzwk55fqc8KIqmTA_CzjOOpZO';
+  var ADMIN_EMAIL = 'zainal10012625@gmail.com';
+  var WA_NUMBER = '6287899130270';
+  var WA_TEXT = "Assalamu'alaikum, saya sudah mendaftarkan akun QOMU Play. Mohon bantuan untuk pemeriksaan dan persetujuan akun Ruang Guru.";
+
   var $ = function(s, r){ return (r || document).querySelector(s); };
   var $$ = function(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   function shuffle(a){ a = a.slice(); for (var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
@@ -350,7 +416,7 @@ details p{margin:8px 0 0}
     return e;
   }
 
-  /* ---------- materi bawaan (dipakai bila materi tersimpan belum ada atau belum bisa dimuat) ---------- */
+  /* ---------- materi bawaan ---------- */
   var DEFAULT = {
     isim: [
       {id:'Saya', sub:'', ar:'بِي'},
@@ -401,7 +467,6 @@ details p{margin:8px 0 0}
   ];
   var MIN_ISIM = 6, MIN_FIIL = 1, MIN_VOCAB = 6;
 
-  /* data dari penyimpanan bersama dianggap tidak tepercaya: periksa bentuknya sebelum dipakai */
   function str(x){ return typeof x === 'string' ? x.trim() : ''; }
   function normIsim(a){
     if (!Array.isArray(a)) return null;
@@ -438,23 +503,23 @@ details p{margin:8px 0 0}
     };
   }
   var MATERI = clone(DEFAULT);
-  var LOCAL_KEY = 'qomu-materi-lokal', localSavedAt = null;
-  if (STANDALONE){
-    try {
-      var lm = JSON.parse(localStorage.getItem(LOCAL_KEY));
-      if (lm && lm.data){ MATERI = normalize(lm.data); localSavedAt = typeof lm.at === 'string' ? lm.at : null; }
-    } catch(e){}
-  }
 
   /* ---------- tabs ---------- */
   var tabs = $$('[role=tab]'), panels = $$('.panel');
   var g1Ready = false;
+  var PANEL_OF = {'dhamir-isim':'p1','dhamir-fiil':'p2','kosakata':'p3','ruang-guru':'p4','admin':'p5'};
+  var curHash = 'dhamir-isim';
   function showTab(hash){
-    var idx = 0;
-    tabs.forEach(function(t, i){ if (t.dataset.hash === hash && !t.hidden) idx = i; });
-    tabs.forEach(function(t, i){ t.setAttribute('aria-selected', i === idx ? 'true' : 'false'); t.tabIndex = i === idx ? 0 : -1; });
-    panels.forEach(function(p, i){ p.hidden = i !== idx; });
-    if (idx === 0 && !g1Ready) g1Start();
+    if (!PANEL_OF[hash]) hash = 'dhamir-isim';
+    if (hash === 'admin' && !isAdmin()){
+      hash = 'ruang-guru';
+      if (!session) authMsg('Masuk sebagai admin untuk membuka Ruang Admin.', 'info');
+    }
+    curHash = hash;
+    tabs.forEach(function(t){ t.setAttribute('aria-selected', t.dataset.hash === hash ? 'true' : 'false'); });
+    panels.forEach(function(p){ p.hidden = p.id !== PANEL_OF[hash]; });
+    if (hash === 'dhamir-isim' && !g1Ready) g1Start();
+    if (hash === 'admin') loadTeachers();
   }
   tabs.forEach(function(t){
     t.addEventListener('click', function(){
@@ -462,11 +527,17 @@ details p{margin:8px 0 0}
       try { location.hash = t.dataset.hash; } catch(e){}
     });
   });
+  $$('.flinks .linkbtn').forEach(function(l){
+    l.addEventListener('click', function(){
+      showTab(l.dataset.hash);
+      try { location.hash = curHash; } catch(e){}
+      window.scrollTo(0, 0);
+    });
+  });
   window.addEventListener('hashchange', function(){ showTab(location.hash.slice(1)); });
 
-  /* ---------- game 1: memory match, dhamir isim, pratinjau 35 detik ---------- */
+  /* ---------- game 1 ---------- */
   var g1 = {size:6, open:[], lock:false, moves:0, found:0, preview:true, timer:null, seconds:35};
-
   function g1Stats(){
     $('#g1-moves').textContent = g1.moves;
     $('#g1-found').textContent = g1.found + '/' + g1.size;
@@ -513,7 +584,6 @@ details p{margin:8px 0 0}
     $('#g1-countdown').textContent = '35';
     $('#g1-result').hidden = true;
     g1Stats();
-
     g1.timer = setInterval(function(){
       g1.seconds--;
       $('#g1-countdown').textContent = g1.seconds;
@@ -572,7 +642,7 @@ details p{margin:8px 0 0}
   $('#g1-reset').addEventListener('click', g1Start);
   $('#g1-again').addEventListener('click', g1Start);
 
-  /* ---------- game 2: kuis dhamir fi'il ---------- */
+  /* ---------- game 2 ---------- */
   var FORMS = [];
   function buildForms(){
     FORMS = [];
@@ -583,19 +653,13 @@ details p{margin:8px 0 0}
       });
     });
   }
-  function lab(f){
-    return (f.tense === 'madhi' ? 'Madhi' : 'Mudhari') + ' · ' + f.pron.id + ' · ' + f.verb.id;
-  }
+  function lab(f){ return (f.tense === 'madhi' ? 'Madhi' : 'Mudhari') + ' · ' + f.pron.id + ' · ' + f.verb.id; }
   function arSpan(text){ return h('span', {class:'ar-inline', lang:'ar', dir:'rtl', text:text}); }
-
   var q = {list:[], n:0, score:0, streak:0, bestStreak:0, answered:false};
-
   function g2Start(){
     buildForms();
     $('#g2-verbs').textContent = MATERI.fiil.map(function(v){ return v.madhi[0]; }).join('، ');
-    q.list = shuffle(FORMS).slice(0, 8).map(function(f){
-      return {f:f, dir: Math.random() < 0.5 ? 'ar' : 'id'};
-    });
+    q.list = shuffle(FORMS).slice(0, 8).map(function(f){ return {f:f, dir: Math.random() < 0.5 ? 'ar' : 'id'}; });
     q.n = 0; q.score = 0; q.streak = 0; q.bestStreak = 0;
     $('#g2-end').hidden = true; $('#g2-play').hidden = false;
     g2Show();
@@ -613,9 +677,7 @@ details p{margin:8px 0 0}
     $('#g2-next').hidden = true;
     var sameVerb = FORMS.filter(function(x){ return x.verb === f.verb && x !== f; });
     var others = shuffle(sameVerb).slice(0, 3);
-    if (others.length < 3){
-      others = shuffle(FORMS.filter(function(x){ return x !== f; })).slice(0, 3);
-    }
+    if (others.length < 3) others = shuffle(FORMS.filter(function(x){ return x !== f; })).slice(0, 3);
     var choices = shuffle([f].concat(others));
     var optsEl = $('#g2-opts'); optsEl.textContent = '';
     var qEl = $('#g2-q'); qEl.textContent = '';
@@ -645,10 +707,7 @@ details p{margin:8px 0 0}
   function g2Answer(btn, ok, f){
     if (q.answered) return;
     q.answered = true;
-    $$('#g2-opts .opt').forEach(function(b){
-      b.disabled = true;
-      if (b.dataset.ok === '1') b.classList.add('ok');
-    });
+    $$('#g2-opts .opt').forEach(function(b){ b.disabled = true; if (b.dataset.ok === '1') b.classList.add('ok'); });
     var fb = $('#g2-fb'); fb.textContent = '';
     if (ok){
       q.score++; q.streak++; if (q.streak > q.bestStreak) q.bestStreak = q.streak;
@@ -678,10 +737,9 @@ details p{margin:8px 0 0}
   });
   $('#g2-again').addEventListener('click', g2Start);
 
-  /* ---------- game 3: pasangkan kosa kata ---------- */
+  /* ---------- game 3 ---------- */
   var PAIRS = 6;
   var m = {selL:null, selR:null, errors:0, done:0, t0:0, timer:null, lock:false};
-
   function g3Stats(){
     $('#g3-done').textContent = m.done + '/' + PAIRS;
     $('#g3-err').textContent = m.errors;
@@ -727,10 +785,7 @@ details p{margin:8px 0 0}
         m.errors++; m.lock = true;
         [a, b].forEach(function(x){ x.classList.add('bad'); });
         g3Stats();
-        setTimeout(function(){
-          [a, b].forEach(function(x){ x.classList.remove('sel', 'bad'); });
-          m.lock = false;
-        }, 450);
+        setTimeout(function(){ [a, b].forEach(function(x){ x.classList.remove('sel', 'bad'); }); m.lock = false; }, 450);
       }
     }
   }
@@ -747,11 +802,177 @@ details p{margin:8px 0 0}
   }
   $('#g3-again').addEventListener('click', g3Start);
 
-  /* ---------- ruang guru: editor materi ---------- */
-  var ref = null, savedAt = null, draft = null, dirty = false, saving = false, edTab = 'isim', resetArmed = false, resetTimer = null;
-  var canWrite = false;
+  /* =====================================================================
+     SISTEM AKSES: Supabase Auth + tabel profiles + RLS
+     Tampilan hanya mengikuti keputusan database. Penyembunyian tab tidak
+     dianggap pengaman; yang mengunci adalah aturan RLS di server.
+     ===================================================================== */
+  var sb = null, session = null, me = null;   /* me = baris profiles milik pengguna */
+  var waLink = 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(WA_TEXT);
+  $('#wa-auth').href = waLink; $('#wa-status').href = waLink;
 
+  var ADMIN_NAME = 'ZAINAL ABIDIN, S.Pd.';
+  function nameOf(pr){ return pr && String(pr.email).toLowerCase() === ADMIN_EMAIL ? ADMIN_NAME : (pr && pr.full_name) || ''; }
+  function isAdmin(){ return !!(me && me.role === 'admin' && me.status === 'approved'); }
+  function isApproved(){ return !!(me && me.status === 'approved'); }
   function setSync(t){ $('#sync').textContent = t || ''; }
+  function authMsg(text, kind){
+    var el = $('#auth-msg');
+    if (!text){ el.hidden = true; el.textContent = ''; return; }
+    el.className = 'msg ' + (kind || 'info'); el.textContent = text; el.hidden = false;
+  }
+  function busy(btn, on, label){ btn.disabled = on; if (label) btn.textContent = on ? 'Memproses…' : label; }
+  function validEmail(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
+  function errText(e){
+    var t = (e && e.message || '').toLowerCase();
+    if (t.indexOf('email not confirmed') >= 0) return 'Email belum diverifikasi. Buka email kamu dan klik tautan verifikasi.';
+    if (t.indexOf('invalid login') >= 0) return 'Email atau password salah.';
+    if (t.indexOf('rate limit') >= 0 || t.indexOf('too many') >= 0) return 'Terlalu banyak percobaan. Coba lagi beberapa menit lagi.';
+    if (t.indexOf('password') >= 0 && t.indexOf('least') >= 0) return 'Password terlalu pendek. Minimal 8 karakter.';
+    if (t.indexOf('fetch') >= 0 || t.indexOf('network') >= 0) return 'Tidak bisa terhubung ke server. Periksa koneksi internet.';
+    return 'Terjadi kesalahan. Coba lagi.';
+  }
+
+  function hideAllAuth(){ ['#cfg-warn', '#auth-box', '#status-box', '#ed-main'].forEach(function(s){ $(s).hidden = true; }); }
+
+  /* tampilkan layar yang sesuai dengan keadaan akun */
+  function render(){
+    hideAllAuth();
+    var chip = $('#chip');
+    if (!sb){
+      $('#cfg-warn').hidden = false;
+      $('#who').hidden = true;
+      return;
+    }
+    if (!session || !me){
+      $('#auth-box').hidden = false;
+      $('#who').hidden = true;
+      return;
+    }
+    $('#who').hidden = false;
+    if (isApproved()){
+      chip.setAttribute('data-role', me.role); chip.removeAttribute('data-st');
+      chip.textContent = me.role === 'admin' ? 'Admin' : 'Guru';
+      $('#role-hint').textContent = nameOf(me);
+      $('#ed-user').textContent = nameOf(me) + ' · ' + me.email;
+      $('#ed-main').hidden = false;
+      if (!draft){ draft = clone(MATERI); renderEditor(); }
+      updateBar();
+    } else {
+      var labels = {pending:'Menunggu persetujuan', rejected:'Ditolak', suspended:'Dinonaktifkan'};
+      var texts = {
+        pending: 'Email sudah terverifikasi. Akunmu berstatus MENUNGGU PERSETUJUAN ADMIN. Setelah disetujui, kamu bisa masuk ke Ruang Guru.',
+        rejected: 'Pendaftaran akunmu ditolak oleh admin. Hubungi admin bila ada kekeliruan.',
+        suspended: 'Akunmu dinonaktifkan oleh admin. Hubungi admin untuk informasi lebih lanjut.'
+      };
+      chip.setAttribute('data-role', 'guru'); chip.setAttribute('data-st', me.status);
+      chip.textContent = labels[me.status] || me.status;
+      $('#role-hint').textContent = nameOf(me);
+      $('#status-msg').textContent = texts[me.status] || 'Status akun tidak dikenal.';
+      $('#status-box').hidden = false;
+    }
+  }
+
+  async function fetchProfile(){
+    if (!sb || !session){ me = null; return; }
+    var r = await sb.from('profiles').select('*').eq('id', session.user.id).maybeSingle();
+    me = r.error ? null : r.data;
+    if (r.error) authMsg('Berhasil masuk, tetapi profil gagal dibaca: ' + (r.error.message || r.error.code || 'tidak diketahui') + '. Kirim pesan ini ke admin.', 'bad');
+    else if (!r.data) authMsg('Berhasil masuk, tetapi profil akun belum ada di database. Kirim pesan ini ke admin.', 'bad');
+  }
+
+  async function onSession(s){
+    session = s;
+    draft = null; dirty = false;
+    if (s){ await fetchProfile(); if (me && me.status !== 'approved') { /* tetap tampil layar status */ } }
+    else me = null;
+    render();
+    if (isApproved()) await loadMateri();
+    if (curHash === 'admin' && !isAdmin()) showTab('ruang-guru');
+  }
+
+  /* --- masuk / daftar --- */
+  $$('#auth-seg button').forEach(function(b){
+    b.addEventListener('click', function(){
+      var reg = b.dataset.mode === 'daftar';
+      $$('#auth-seg button').forEach(function(x){ x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      $('#login-form').hidden = reg; $('#reg-form').hidden = !reg;
+      authMsg('');
+    });
+  });
+
+  $('#login-form').addEventListener('submit', async function(ev){
+    ev.preventDefault();
+    if (!sb) return;
+    var email = $('#login-email').value.trim(), pass = $('#login-pass').value;
+    if (!validEmail(email) || !pass){ authMsg('Isi email dan password dengan benar.', 'bad'); return; }
+    var btn = $('#login-btn'); busy(btn, true, 'Masuk'); authMsg('');
+    try {
+      var r = await sb.auth.signInWithPassword({email:email, password:pass});
+      if (r.error) authMsg(errText(r.error), 'bad');
+      else $('#login-pass').value = '';
+    } catch(e){ authMsg(errText(e), 'bad'); }
+    busy(btn, false, 'Masuk');
+  });
+
+  $('#forgot-btn').addEventListener('click', async function(){
+    if (!sb) return;
+    var email = $('#login-email').value.trim();
+    if (!validEmail(email)){ authMsg('Isi email dulu di kolom Email, lalu tekan Lupa password.', 'bad'); return; }
+    try {
+      var r = await sb.auth.resetPasswordForEmail(email, {redirectTo: location.origin + location.pathname});
+      authMsg(r.error ? errText(r.error) : 'Jika email terdaftar, tautan pemulihan password sudah dikirim.', r.error ? 'bad' : 'ok');
+    } catch(e){ authMsg(errText(e), 'bad'); }
+  });
+
+  $('#reg-form').addEventListener('submit', async function(ev){
+    ev.preventDefault();
+    if (!sb) return;
+    var name = $('#reg-name').value.trim(), email = $('#reg-email').value.trim().toLowerCase(),
+        inst = $('#reg-inst').value.trim(), p1 = $('#reg-pass').value, p2 = $('#reg-pass2').value;
+    if (!name || !inst){ authMsg('Nama lengkap dan asal lembaga wajib diisi.', 'bad'); return; }
+    if (!validEmail(email)){ authMsg('Email tidak valid.', 'bad'); return; }
+    if (p1.length < 8){ authMsg('Password minimal 8 karakter.', 'bad'); return; }
+    if (p1 !== p2){ authMsg('Konfirmasi password tidak sama.', 'bad'); return; }
+    var btn = $('#reg-btn'); busy(btn, true, 'Daftar'); authMsg('');
+    try {
+      var r = await sb.auth.signUp({
+        email: email, password: p1,
+        options: {data:{full_name:name, institution:inst}, emailRedirectTo: location.origin + location.pathname}
+      });
+      if (r.error) authMsg(errText(r.error), 'bad');
+      else {
+        if (r.data && r.data.session) await sb.auth.signOut();
+        $('#reg-form').reset();
+        authMsg('Pendaftaran terkirim. Buka emailmu dan klik tautan verifikasi. Setelah itu akunmu berstatus MENUNGGU PERSETUJUAN ADMIN, dan admin akan diberi tahu lewat email.', 'ok');
+      }
+    } catch(e){ authMsg(errText(e), 'bad'); }
+    busy(btn, false, 'Daftar');
+  });
+
+  async function logout(){ if (sb) { try { await sb.auth.signOut(); } catch(e){} } }
+  $('#ed-out').addEventListener('click', logout);
+  $('#status-out').addEventListener('click', logout);
+  $('#status-refresh').addEventListener('click', async function(){ await onSession(session); });
+
+  /* ---------- materi di database ---------- */
+  async function loadMateri(){
+    if (!sb) return;
+    try {
+      var r = await sb.from('materi').select('data,updated_at').eq('id', 'utama').maybeSingle();
+      if (r.error){ setSync('Materi tersimpan belum bisa dimuat (' + (r.error.message || r.error.code || 'error') + '). Memakai materi awal.'); return; }
+      var next = r.data ? normalize(r.data.data) : clone(DEFAULT);
+      savedAt = r.data ? r.data.updated_at : null;
+      var changed = JSON.stringify(next) !== JSON.stringify(MATERI);
+      MATERI = next; g1Sizes();
+      if (changed){ if (g1Ready) g1Start(); g2Start(); g3Start(); }
+      if (isApproved() && !dirty){ draft = clone(MATERI); renderEditor(); updateBar(); }
+      setSync('');
+    } catch(e){ setSync('Materi tersimpan belum bisa dimuat. Memakai materi awal.'); }
+  }
+
+  /* ---------- editor materi ---------- */
+  var savedAt = null, draft = null, dirty = false, saving = false, edTab = 'isim', resetArmed = false, resetTimer = null;
   function setMsg(list){
     var ul = $('#ed-errors'); ul.textContent = '';
     (list || []).forEach(function(t){ ul.appendChild(h('li', {text:t})); });
@@ -763,17 +984,14 @@ details p{margin:8px 0 0}
   }
   function updateBar(){
     var st = $('#ed-status');
-    if (STANDALONE) st.textContent = dirty ? 'Ada perubahan yang belum disimpan.' : localSavedAt ? 'Tersimpan di perangkat ini.' : 'Materi awal sedang dipakai.';
-    else if (!ref) st.textContent = 'Penyimpanan bersama tidak tersedia, jadi perubahan belum bisa disimpan.';
-    else if (saving) st.textContent = 'Menyimpan…';
+    if (saving) st.textContent = 'Menyimpan…';
     else if (dirty) st.textContent = 'Ada perubahan yang belum disimpan.';
     else if (savedAt) st.textContent = 'Tersimpan ' + whenText() + '.';
     else st.textContent = 'Belum ada versi tersimpan. Materi awal sedang dipakai.';
-    $('#ed-save').disabled = !dirty || saving || (!ref && !STANDALONE);
+    $('#ed-save').disabled = !dirty || saving;
     $('#ed-cancel').disabled = !dirty || saving;
   }
   function markDirty(){ dirty = true; setMsg([]); updateBar(); }
-
   function field(id, value, ph, cls, onInput){
     var i = h('input', {type:'text', id:id, class:'fld' + (cls ? ' ' + cls : ''), placeholder:ph, 'aria-label':ph, autocomplete:'off'});
     i.value = value;
@@ -781,20 +999,9 @@ details p{margin:8px 0 0}
     i.addEventListener('input', function(){ onInput(i.value); markDirty(); });
     return i;
   }
-  function delBtn(label, fn){
-    var b = h('button', {type:'button', class:'del', 'aria-label':label, text:'×'});
-    b.addEventListener('click', fn);
-    return b;
-  }
-  function addBtn(label, fn){
-    var b = h('button', {type:'button', class:'btn', text:label});
-    b.addEventListener('click', fn);
-    return b;
-  }
-  function focusLast(sel){
-    var all = $$(sel, $('#ed-body'));
-    if (all.length) all[all.length - 1].focus();
-  }
+  function delBtn(label, fn){ var b = h('button', {type:'button', class:'del', 'aria-label':label, text:'×'}); b.addEventListener('click', fn); return b; }
+  function addBtn(label, fn){ var b = h('button', {type:'button', class:'btn', text:label}); b.addEventListener('click', fn); return b; }
+  function focusLast(sel){ var all = $$(sel, $('#ed-body')); if (all.length) all[all.length - 1].focus(); }
 
   function renderEditor(){
     var body = $('#ed-body'); body.textContent = '';
@@ -809,15 +1016,11 @@ details p{margin:8px 0 0}
           delBtn('Hapus baris ' + (i + 1), function(){ draft.isim.splice(i, 1); markDirty(); renderEditor(); })
         ]));
       });
-      body.appendChild(addBtn('Tambah baris', function(){
-        draft.isim.push({id:'', sub:'', ar:''}); markDirty(); renderEditor(); focusLast('.erow:last-of-type .fld');
-      }));
+      body.appendChild(addBtn('Tambah baris', function(){ draft.isim.push({id:'', sub:'', ar:''}); markDirty(); renderEditor(); focusLast('.erow:last-of-type .fld'); }));
     } else if (edTab === 'fiil'){
       body.appendChild(h('p', {class:'how', text:'Setiap fi\'il punya empat dhamir (Dia, Kamu, Saya, Kita) dalam bentuk madhi dan mudhari. Semua kolom wajib diisi.'}));
       draft.fiil.forEach(function(v, i){
-        var grid = h('div', {class:'egrid'}, [
-          h('span', {class:'h', text:'Dhamir'}), h('span', {class:'h', text:'Madhi'}), h('span', {class:'h', text:'Mudhari'})
-        ]);
+        var grid = h('div', {class:'egrid'}, [h('span', {class:'h', text:'Dhamir'}), h('span', {class:'h', text:'Madhi'}), h('span', {class:'h', text:'Mudhari'})]);
         PRON.forEach(function(p, j){
           grid.appendChild(h('span', {class:'who-l', text:p.id}));
           grid.appendChild(field('ed-fiil-' + i + '-m' + j, v.madhi[j], 'Madhi ' + p.id, 'ar', function(val){ v.madhi[j] = val; }));
@@ -844,20 +1047,15 @@ details p{margin:8px 0 0}
           delBtn('Hapus kata ' + (i + 1), function(){ draft.vocab.splice(i, 1); markDirty(); renderEditor(); })
         ]));
       });
-      body.appendChild(addBtn('Tambah kata', function(){
-        draft.vocab.push({id:'', ar:''}); markDirty(); renderEditor(); focusLast('.erow:last-of-type .fld');
-      }));
+      body.appendChild(addBtn('Tambah kata', function(){ draft.vocab.push({id:'', ar:''}); markDirty(); renderEditor(); focusLast('.erow:last-of-type .fld'); }));
     }
   }
-
   function validate(d){
     var errs = [];
     if (d.isim.length < MIN_ISIM) errs.push('Dhamir Isim minimal ' + MIN_ISIM + ' baris.');
     d.isim.forEach(function(it, i){ if (!str(it.id) || !str(it.ar)) errs.push('Dhamir Isim baris ' + (i + 1) + ': isi arti Indonesia dan bentuk Arab.'); });
     if (d.fiil.length < MIN_FIIL) errs.push('Dhamir Fi\'il minimal ' + MIN_FIIL + ' fi\'il.');
-    d.fiil.forEach(function(v, i){
-      if (!str(v.id) || !normForms(v.madhi) || !normForms(v.mud)) errs.push('Dhamir Fi\'il nomor ' + (i + 1) + ': isi arti dan kedelapan bentuknya.');
-    });
+    d.fiil.forEach(function(v, i){ if (!str(v.id) || !normForms(v.madhi) || !normForms(v.mud)) errs.push('Dhamir Fi\'il nomor ' + (i + 1) + ': isi arti dan kedelapan bentuknya.'); });
     if (d.vocab.length < MIN_VOCAB) errs.push('Kosa Kata minimal ' + MIN_VOCAB + ' kata.');
     d.vocab.forEach(function(it, i){ if (!str(it.id) || !str(it.ar)) errs.push('Kosa Kata nomor ' + (i + 1) + ': isi arti Indonesia dan kata Arab.'); });
     return errs;
@@ -869,37 +1067,24 @@ details p{margin:8px 0 0}
       vocab: d.vocab.map(function(o){ return {id:str(o.id), ar:str(o.ar)}; })
     };
   }
-
-  function saveDraft(){
-    if (saving || (!ref && !STANDALONE) || !dirty) return;
+  async function saveDraft(){
+    if (saving || !dirty || !sb || !isApproved()) return;
     var errs = validate(draft);
     if (errs.length){ setMsg(errs); return; }
-    setMsg([]);
-    if (STANDALONE){
-      var clean = cleaned(draft), stored = true, now = new Date().toISOString();
-      try { localStorage.setItem(LOCAL_KEY, JSON.stringify({data:clean, at:now})); } catch(e){ stored = false; }
-      MATERI = normalize(clean); draft = clone(MATERI); dirty = false;
-      localSavedAt = stored ? now : null;
-      if (!stored) setMsg(['Perubahan dipakai sekarang, tetapi peramban ini tidak bisa menyimpannya di perangkat. Unduh file baru agar tidak hilang.']);
+    setMsg([]); saving = true; updateBar();
+    var out = cleaned(draft), now = new Date().toISOString();
+    try {
+      var r = await sb.from('materi').upsert({id:'utama', data:out, updated_at:now, updated_by:session.user.id});
+      saving = false;
+      if (r.error){
+        updateBar();
+        setMsg([r.error.code === '42501' ? 'Akunmu tidak punya izin mengubah materi.' : 'Materi belum tersimpan. Coba lagi beberapa saat lagi.']);
+        return;
+      }
+      MATERI = normalize(out); draft = clone(MATERI); dirty = false; savedAt = now;
       g1Sizes(); g2Start(); g3Start(); if (g1Ready) g1Start();
       renderEditor(); updateBar();
-      return;
-    }
-    saving = true; updateBar();
-    var out = cleaned(draft); out.diubah = new Date().toISOString();
-    ref.set(out).then(function(){
-      dirty = false; savedAt = out.diubah; saving = false;
-      draft = clone(cleaned(draft)); renderEditor(); updateBar();
-    }, function(e){
-      saving = false; updateBar();
-      setMsg([e && e.code === 'invalid_argument'
-        ? 'Akun ini tidak punya izin mengubah materi. Minta admin memberi tingkat akses Editor.'
-        : 'Materi belum tersimpan. Coba lagi beberapa saat lagi.']);
-    });
-  }
-  function startEditor(){
-    if (!draft){ draft = clone(MATERI); renderEditor(); }
-    updateBar();
+    } catch(e){ saving = false; updateBar(); setMsg(['Materi belum tersimpan. Periksa koneksi internet.']); }
   }
   $('#ed-save').addEventListener('click', saveDraft);
   $('#ed-cancel').addEventListener('click', function(){
@@ -916,18 +1101,6 @@ details p{margin:8px 0 0}
     clearTimeout(resetTimer); resetArmed = false; b.textContent = 'Kembalikan materi awal';
     draft = clone(DEFAULT); markDirty(); renderEditor();
   });
-  $('#ed-export').addEventListener('click', function(){
-    if (dirty){ setMsg(['Simpan perubahan dulu, lalu unduh file.']); return; }
-    var a0 = SRC_HTML.indexOf('var DEFAULT = '), b0 = SRC_HTML.indexOf('var PRON');
-    if (a0 < 0 || b0 < a0){ setMsg(['File baru tidak bisa dibuat dari tampilan ini.']); return; }
-    setMsg([]);
-    var lit = JSON.stringify({isim:MATERI.isim, fiil:MATERI.fiil, vocab:MATERI.vocab}).replace(/</g, '\\u003c');
-    var out = SRC_HTML.slice(0, a0) + 'var DEFAULT = ' + lit + ';\n  ' + SRC_HTML.slice(b0);
-    var url = URL.createObjectURL(new Blob([out], {type:'text/html'}));
-    var link = h('a', {href:url, download:'QOMU_PLAY.html'});
-    document.body.appendChild(link); link.click();
-    setTimeout(function(){ URL.revokeObjectURL(url); link.remove(); }, 1500);
-  });
   $$('#ed-seg button').forEach(function(b){
     b.addEventListener('click', function(){
       edTab = b.dataset.ed;
@@ -936,170 +1109,98 @@ details p{margin:8px 0 0}
     });
   });
 
-  /* ---------- sandi admin untuk ruang guru (lapisan tambahan; kunci utamanya tetap undangan email dan aturan database) ---------- */
-  var PIN_HASH = '3f8dfc4d030bdc51762726d640ddded5e776a584b633df87a3e08e26e684f45c', PIN_KEY = 'qomu-admin-ok';
-  /* SHA-256 tanpa bergantung pada crypto.subtle, supaya sandi tetap bisa diperiksa saat file dibuka dari penyimpanan HP */
-  function sha256(ascii){
-    function rr(v, a){ return (v >>> a) | (v << (32 - a)); }
-    var pow = Math.pow, maxWord = pow(2, 32), result = '';
-    var words = [], bitLen = ascii.length * 8;
-    var hash = [], k = [], primeCounter = 0, isComposite = {}, i, j;
-    for (var cand = 2; primeCounter < 64; cand++){
-      if (!isComposite[cand]){
-        for (i = 0; i < 313; i += cand) isComposite[i] = cand;
-        hash[primeCounter] = (pow(cand, .5) * maxWord) | 0;
-        k[primeCounter++] = (pow(cand, 1 / 3) * maxWord) | 0;
-      }
-    }
-    ascii += '\x80';
-    while (ascii.length % 64 - 56) ascii += '\x00';
-    for (i = 0; i < ascii.length; i++){
-      j = ascii.charCodeAt(i);
-      if (j >> 8) return '';
-      words[i >> 2] |= j << ((3 - i) % 4) * 8;
-    }
-    words[words.length] = (bitLen / maxWord) | 0;
-    words[words.length] = bitLen;
-    for (j = 0; j < words.length;){
-      var w = words.slice(j, j += 16), oldHash = hash;
-      hash = hash.slice(0, 8);
-      for (i = 0; i < 64; i++){
-        var w15 = w[i - 15], w2 = w[i - 2];
-        var a = hash[0], e = hash[4];
-        var t1 = hash[7] + (rr(e, 6) ^ rr(e, 11) ^ rr(e, 25)) + ((e & hash[5]) ^ ((~e) & hash[6])) + k[i]
-          + (w[i] = (i < 16) ? w[i] : (w[i - 16] + (rr(w15, 7) ^ rr(w15, 18) ^ (w15 >>> 3)) + w[i - 7] + (rr(w2, 17) ^ rr(w2, 19) ^ (w2 >>> 10)) | 0));
-        var t2 = (rr(a, 2) ^ rr(a, 13) ^ rr(a, 22)) + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
-        hash = [(t1 + t2) | 0].concat(hash);
-        hash[4] = (hash[4] + t1) | 0;
-      }
-      for (i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
-    }
-    for (i = 0; i < 8; i++) for (j = 3; j + 1; j--){
-      var b = (hash[i] >> (j * 8)) & 255;
-      result += ((b < 16) ? 0 : '') + b.toString(16);
-    }
-    return result;
+  /* ---------- dashboard admin ---------- */
+  var teachers = [], admFilter = 'pending', armedDelete = null;
+  function admMsg(text, kind){
+    var el = $('#adm-msg');
+    if (!text){ el.hidden = true; return; }
+    el.className = 'msg ' + (kind || 'info'); el.textContent = text; el.hidden = false;
   }
-  function sha(t){ return Promise.resolve(sha256('qomu-play:' + t)); }
-  function unlockEd(){ $('#ed-lock').hidden = true; $('#ed-main').hidden = false; }
-  function edUnlocked(){ try { return sessionStorage.getItem(PIN_KEY) === '1'; } catch(e){ return false; } }
-  $('#ed-lock').addEventListener('submit', function(ev){
-    ev.preventDefault();
-    var inp = $('#ed-pin'), err = $('#ed-pin-err');
-    var v = inp.value.trim();
-    sha(v).then(function(hex){
-      if (hex === PIN_HASH){
-        try { sessionStorage.setItem(PIN_KEY, '1'); } catch(e){}
-        err.textContent = ''; inp.value = '';
-        if (STANDALONE) applyRole('admin');
-        unlockEd();
-      } else {
-        err.textContent = 'Sandi salah. Coba lagi.'; inp.value = ''; inp.focus();
-      }
-    }, function(){ err.textContent = 'Sandi belum bisa diperiksa. Coba lagi.'; });
-  });
-
-  $('#guru-open').addEventListener('click', function(){
-    var f = $('#guru-form'), open = f.hidden;
-    f.hidden = !open;
-    $('#guru-open').setAttribute('aria-expanded', open ? 'true' : 'false');
-    if (open) $('#guru-pin').focus();
-  });
-  $('#guru-form').addEventListener('submit', function(ev){
-    ev.preventDefault();
-    var inp = $('#guru-pin'), err = $('#guru-err');
-    sha(inp.value.trim()).then(function(hex){
-      if (hex === PIN_HASH){
-        try { sessionStorage.setItem(PIN_KEY, '1'); } catch(e){}
-        err.textContent = ''; inp.value = '';
-        applyRole('admin'); unlockEd();
-        $('#guru-wrap').hidden = true;
-        showTab('materi');
-        try { location.hash = 'materi'; } catch(e){}
-        window.scrollTo(0, 0);
-      } else {
-        err.textContent = 'Sandi salah. Coba lagi.'; inp.value = ''; inp.focus();
-      }
+  async function loadTeachers(){
+    if (!sb || !isAdmin()) return;
+    var r = await sb.from('profiles').select('*').order('created_at', {ascending:false});
+    if (r.error){ admMsg('Daftar belum bisa dimuat.', 'bad'); return; }
+    teachers = r.data || [];
+    renderTeachers();
+  }
+  function fmtDate(s){ try { return new Date(s).toLocaleString('id-ID', {dateStyle:'medium', timeStyle:'short'}); } catch(e){ return ''; } }
+  function renderTeachers(){
+    var list = $('#adm-list'); list.textContent = '';
+    var counts = {pending:0, approved:0, rejected:0, suspended:0};
+    teachers.forEach(function(t){ if (counts[t.status] !== undefined) counts[t.status]++; });
+    $$('#adm-seg button').forEach(function(b){
+      var f = b.dataset.f, base = {pending:'Pending', approved:'Approved', rejected:'Rejected', suspended:'Suspended', all:'Semua'}[f];
+      b.textContent = f === 'all' ? base + ' (' + teachers.length + ')' : base + ' (' + counts[f] + ')';
+      b.setAttribute('aria-pressed', f === admFilter ? 'true' : 'false');
     });
+    var shown = teachers.filter(function(t){ return admFilter === 'all' || t.status === admFilter; });
+    if (!shown.length){ list.appendChild(h('p', {class:'how', text:'Tidak ada akun pada status ini.'})); return; }
+    shown.forEach(function(t){
+      var main = String(t.email).toLowerCase() === ADMIN_EMAIL;
+      var isSelf = session && t.id === session.user.id;
+      var acts = h('div', {class:'acts'});
+      function act(label, cls, fn){ var b = h('button', {type:'button', class:'btn sm ' + cls, text:label}); b.addEventListener('click', function(){ fn(b); }); acts.appendChild(b); }
+      if (!main){
+        if (t.status === 'pending'){ act('Setujui', 'primary', function(){ setStatus(t, 'approved'); }); act('Tolak', 'danger', function(){ setStatus(t, 'rejected'); }); }
+        if (t.status === 'approved') act('Nonaktifkan', 'danger', function(){ setStatus(t, 'suspended'); });
+        if (t.status === 'rejected') act('Setujui', 'primary', function(){ setStatus(t, 'approved'); });
+        if (t.status === 'suspended') act('Aktifkan kembali', 'primary', function(){ setStatus(t, 'approved'); });
+        if (t.status === 'approved') act(t.role === 'admin' ? 'Jadikan guru' : 'Jadikan admin', '', function(){ setRole(t, t.role === 'admin' ? 'guru' : 'admin'); });
+        if (!isSelf) act('Hapus', 'danger', function(b){
+          if (armedDelete !== t.id){ armedDelete = t.id; b.textContent = 'Klik lagi untuk menghapus'; setTimeout(function(){ if (armedDelete === t.id){ armedDelete = null; b.textContent = 'Hapus'; } }, 4000); return; }
+          armedDelete = null; delTeacher(t);
+        });
+      }
+      list.appendChild(h('div', {class:'trow'}, [
+        h('div', {class:'top'}, [
+          h('h3', {text:nameOf(t)}),
+          h('span', {class:'chip', 'data-st':t.status, text:t.status + (t.role === 'admin' ? ' · admin' : '')})
+        ]),
+        h('div', {class:'meta', text:t.email + ' · ' + (t.institution || 'lembaga tidak diisi') + ' · daftar ' + fmtDate(t.created_at)}),
+        main ? h('div', {class:'meta', text:'Admin utama. Tidak bisa diubah atau dihapus.'}) : acts
+      ]));
+    });
+  }
+  async function rpc(name, args, okText){
+    admMsg('');
+    try {
+      var r = await sb.rpc(name, args);
+      if (r.error){ admMsg('Gagal: ' + (r.error.message || 'tidak diizinkan'), 'bad'); return false; }
+      admMsg(okText, 'ok'); await loadTeachers(); return true;
+    } catch(e){ admMsg('Gagal terhubung ke server.', 'bad'); return false; }
+  }
+  function setStatus(t, st){ rpc('admin_set_status', {target:t.id, new_status:st}, 'Status ' + t.full_name + ' diubah menjadi ' + st + '.'); }
+  function setRole(t, role){ rpc('admin_set_role', {target:t.id, new_role:role}, 'Peran ' + t.full_name + ' diubah menjadi ' + role + '.'); }
+  function delTeacher(t){ rpc('admin_delete_teacher', {target:t.id}, 'Akun ' + t.full_name + ' dihapus.'); }
+  $$('#adm-seg button').forEach(function(b){ b.addEventListener('click', function(){ admFilter = b.dataset.f; renderTeachers(); }); });
+  $('#adm-reload').addEventListener('click', loadTeachers);
+
+  $('#pw-form').addEventListener('submit', async function(ev){
+    ev.preventDefault();
+    var p1 = $('#pw-new').value, p2 = $('#pw-new2').value;
+    if (p1.length < 8){ admMsg('Password baru minimal 8 karakter.', 'bad'); return; }
+    if (p1 !== p2){ admMsg('Konfirmasi password tidak sama.', 'bad'); return; }
+    try {
+      var r = await sb.auth.updateUser({password:p1});
+      if (r.error) admMsg(errText(r.error), 'bad');
+      else { admMsg('Password berhasil diganti.', 'ok'); $('#pw-form').reset(); }
+    } catch(e){ admMsg('Gagal terhubung ke server.', 'bad'); }
   });
 
-  /* ---------- peran: admin (pemilik), guru (Editor), siswa (lainnya) ---------- */
-  function applyRole(role){
-    var chip = $('#chip');
-    chip.setAttribute('data-role', role);
-    chip.textContent = role === 'admin' ? 'Admin' : role === 'guru' ? 'Guru' : 'Siswa';
-    $('#role-hint').textContent = role === 'siswa'
-      ? 'Kamu bisa bermain. Materi hanya bisa diubah guru.'
-      : STANDALONE ? 'Mode guru aktif di perangkat ini. Simpan, lalu unduh file baru untuk dibagikan ke siswa.'
-      : 'Kamu bisa bermain dan mengubah materi lewat tab Materi.';
-    $('#who').hidden = false;
-    canWrite = role !== 'siswa';
-    $('#tab-4').hidden = !canWrite;
-    $('#akses').hidden = role !== 'admin' || STANDALONE;
-    $('#ed-export').hidden = !(STANDALONE && canWrite);
-    if (canWrite){ startEditor(); if (edUnlocked()) unlockEd(); }
-    showTab(location.hash.slice(1));
-  }
-  async function initRole(){
-    var user = null;
-    try { user = window.claude && window.claude.use ? await window.claude.use('user') : null; } catch(e){ user = null; }
-    if (!user) return;
-    var owner = false, edit = false;
-    try { owner = await user.isOwner(); } catch(e){}
-    try { edit = await user.canEdit(); } catch(e){}
-    applyRole(owner ? 'admin' : edit ? 'guru' : 'siswa');
-  }
-
-  /* ---------- materi bersama (database) ---------- */
-  var firstSnap = true;
-  function onMateri(snap){
-    var next = snap.exists ? normalize(snap.data()) : clone(DEFAULT);
-    var d = snap.exists ? snap.data() : null;
-    savedAt = d && typeof d.diubah === 'string' ? d.diubah : null;
-    var changed = JSON.stringify(next) !== JSON.stringify(MATERI);
-    MATERI = next;
-    g1Sizes();
-    if (firstSnap){
-      firstSnap = false;
-      if (changed){ if (g1Ready) g1Start(); g2Start(); g3Start(); }
-    } else if (changed){
-      setSync('Guru memperbarui materi. Berlaku mulai permainan berikutnya.');
-    }
-    if (canWrite && !dirty){ draft = clone(MATERI); renderEditor(); }
-    if (canWrite) updateBar();
-  }
-  async function initDb(){
-    var db = null;
-    try { db = window.claude && window.claude.use ? await window.claude.use('db') : null; } catch(e){ db = null; }
-    if (!db){ if (!STANDALONE) setSync('Memakai materi awal. Materi tersimpan belum tersedia di tampilan ini.'); return; }
-    var timer = setTimeout(function(){ setSync('Materi tersimpan belum bisa dimuat. Memakai materi awal untuk sementara.'); }, 10000);
-    try {
-      ref = db.doc('materi/utama');
-      ref.onSnapshot(function(snap){
-        clearTimeout(timer);
-        if (!snap.metadata.fromCache) setSync('');
-        onMateri(snap);
-      }, function(){
-        clearTimeout(timer);
-        setSync('Materi tersimpan tidak bisa dibaca. Memakai materi awal.');
-      });
-    } catch(e){
-      clearTimeout(timer);
-      ref = null;
-      setSync('Memakai materi awal. Materi tersimpan tidak bisa dibuka.');
-    }
-    if (canWrite) updateBar();
-  }
-
+  /* ---------- mulai ---------- */
   g2Start(); g3Start();
-  if (STANDALONE){
-    /* sebelum sandi dimasukkan, siswa tidak melihat tab Materi sama sekali */
-    $('#guru-wrap').hidden = false;
-    if (edUnlocked()){ applyRole('admin'); unlockEd(); $('#guru-wrap').hidden = true; }
-  }
   showTab(location.hash.slice(1));
-  initRole();
-  initDb();
+
+  var configured = /^https:\/\/[^\s]+/.test(SUPABASE_URL) && SUPABASE_URL.indexOf('GANTI_') < 0 && SUPABASE_ANON_KEY.indexOf('GANTI_') < 0;
+  if (configured && window.supabase && window.supabase.createClient){
+    sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {auth:{persistSession:true, autoRefreshToken:true, detectSessionInUrl:true}});
+    /* callback tidak boleh menunggu panggilan Supabase lain, jadi dijalankan setelah giliran ini */
+    sb.auth.onAuthStateChange(function(ev, s){ setTimeout(function(){ onSession(s); }, 0); });
+    loadMateri();
+  } else if (configured){
+    setSync('Pustaka Supabase gagal dimuat. Periksa koneksi internet.');
+  }
+  render();
 })();
 </script>
 
